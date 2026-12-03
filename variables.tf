@@ -8,6 +8,13 @@ EOT
   type = map(object({
     name = string
   }))
-  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.subscription_template_deployment_lookup : (
+        can(regex("^([a-zA-Z0-9-._\\(\\)]){1,}?$", v.name))
+      )
+    ])
+    error_message = "[from validate.TemplateDeploymentName: must match ^([a-zA-Z0-9-._\\(\\)]){1,}?$]"
+  }
 }
 
